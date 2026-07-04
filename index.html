@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Созвучность — калькулятор совместимости</title>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #faf6f0;
+            font-family: 'IBM Plex Sans', sans-serif;
+            color: #3a3a3a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 40px 30px 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05), 0 6px 12px rgba(0,0,0,0.03);
+            transition: all 0.3s;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Libre Baskerville', serif;
+            font-weight: 400;
+            color: #2b2b2b;
+        }
+
+        .subtitle {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 300;
+            font-size: 0.95rem;
+            color: #7a7a7a;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .intro-text {
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ede8e0;
+        }
+
+        .intro-text h1 {
+            font-size: 1.8rem;
+            line-height: 1.3;
+            margin-bottom: 8px;
+            color: #2b2b2b;
+        }
+        .intro-text h1 span {
+            color: #b8956e;
+        }
+        .intro-text p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #555;
+            margin-top: 12px;
+        }
+        .intro-text .master-sign {
+            margin-top: 16px;
+            font-weight: 400;
+            color: #b8956e;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        /* Форма */
+        .form-group {
+            margin-bottom: 24px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #4a4a4a;
+            margin-bottom: 4px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5ddd4;
+            border-radius: 40px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 1rem;
+            background: #f8f4ee;
+            transition: 0.2s;
+            color: #2b2b2b;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #b8956e;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(184, 149, 110, 0.15);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 500px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 40px;
+            border-radius: 40px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 500;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            cursor: pointer;
+            background: transparent;
+            text-align: center;
+        }
+        .btn-primary {
+            background: #b8956e;
+            color: #ffffff;
+            border-color: #b8956e;
+        }
+        .btn-primary:hover {
+            background: #a57d5a;
+            border-color: #a57d5a;
+            transform: scale(1.02);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-secondary {
+            background: transparent;
+            color: #b8956e;
+            border-color: #b8956e;
+        }
+        .btn-secondary:hover {
+            background: #f8f4ee;
+        }
+
+        .result-area {
+            margin-top: 30px;
+            display: none;
+            animation: fadeUp 0.6s ease;
+        }
+        .result-area.visible {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            background: #fcf9f5;
+            border-radius: 24px;
+            padding: 24px 20px;
+            border: 1px solid #ede8e0;
+        }
+
+        .result-card .pair-name {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 1.4rem;
+            color: #2b2b2b;
+            margin-bottom: 4px;
+        }
+        .result-card .pair-sub {
+            font-size: 0.9rem;
+            color: #7a7a7a;
+            margin-bottom: 16px;
+        }
+
+        .result-item {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #ede8e0;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .result-item .label {
+            font-weight: 600;
+            color: #b8956e;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .result-item .content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #3a3a3a;
+            margin-top: 4px;
+        }
+        .result-item .content strong {
+            color: #2b2b2b;
+        }
+
+        .symbol-box {
+            background: #ede8e0;
+            border-radius: 40px;
+            padding: 12px 20px;
+            display: inline-block;
+            font-family: 'Libre Baskerville', serif;
+            font-size: 1.1rem;
+            color: #2b2b2b;
+            margin: 8px 0 4px;
+        }
+
+        /* НОВЫЙ БЛОК: призыв + заказ разбора */
+        .offer-block {
+            margin-top: 28px;
+            padding: 24px 20px;
+            background: #f8f4ee;
+            border-radius: 24px;
+            border: 1px solid #e5ddd4;
+            text-align: center;
+        }
+        .offer-block .offer-title {
+            font-family: 'Libre Baskerville', serif;
+            font-size: 1.2rem;
+            color: #2b2b2b;
+            margin-bottom: 8px;
+        }
+        .offer-block .offer-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 16px;
+        }
+        .offer-block .offer-text strong {
+            color: #b8956e;
+        }
+        .offer-block .btn-group-offer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+        }
+        .offer-block .btn-offer {
+            padding: 12px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            background: #b8956e;
+            color: #fff;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .offer-block .btn-offer:hover {
+            background: #a57d5a;
+            transform: scale(1.02);
+        }
+        .offer-block .btn-sample {
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            background: transparent;
+            color: #b8956e;
+            border: 1px solid #b8956e;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .offer-block .btn-sample:hover {
+            background: #f8f4ee;
+        }
+
+        .action-area {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #ede8e0;
+            text-align: center;
+        }
+        .action-area .screenshot-hint {
+            font-size: 0.9rem;
+            color: #555;
+            background: #f8f4ee;
+            padding: 12px 16px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-bottom: 18px;
+            border: 1px dashed #d6cbbc;
+        }
+        .action-area .screenshot-hint span {
+            font-weight: 500;
+            color: #2b2b2b;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+        .btn-group .btn {
+            padding: 12px 28px;
+            font-size: 0.95rem;
+        }
+
+        .social-block {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ede8e0;
+            text-align: center;
+        }
+        .social-block h3 {
+            font-family: 'Libre Baskerville', serif;
+            font-weight: 400;
+            font-size: 1.1rem;
+            color: #2b2b2b;
+            margin-bottom: 12px;
+        }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 500;
+            font-size: 1rem;
+            color: #3a3a3a;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            background: #f8f4ee;
+            border: 1px solid #e5ddd4;
+            transition: 0.2s;
+        }
+        .social-links a:hover {
+            background: #f0e9e1;
+            border-color: #c9b8a8;
+            transform: translateY(-2px);
+        }
+        .social-links a .social-icon {
+            font-size: 1.3rem;
+        }
+
+        .btn-restart {
+            background: transparent;
+            color: #7a7a7a;
+            border-color: #d6cbbc;
+            margin-top: 8px;
+        }
+        .btn-restart:hover {
+            background: #f0e9e1;
+        }
+
+        .footer-note {
+            margin-top: 12px;
+            font-size: 0.75rem;
+            color: #b0a090;
+            text-align: center;
+        }
+
+        input[type="date"] {
+            color-scheme: light;
+        }
+        input::placeholder {
+            color: #b5aaa0;
+            font-weight: 300;
+        }
+
+        .error-message {
+            color: #c0392b;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: none;
+        }
+        .error-message.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Вступление -->
+    <div class="intro-text">
+        <h1>Созвучность <span>♥</span></h1>
+        <div class="subtitle">Калькулятор энергии вашей пары</div>
+        <p>
+            Меня зовут <strong>Ирина Андрунь</strong>, я трансформационный ментор для женщин 35+.
+            Я помогаю находить ресурсы и возвращать себе энергию, кайф и деньги.
+            Этот инструмент — не магия, а честный нумерологический взгляд на ваш союз.
+            Введите даты рождения и получите мягкую подсказку о том, что делает вашу пару сильной,
+            и где скрыт ваш общий ресурс.
+        </p>
+        <div class="master-sign">— твой Честный Мастер</div>
+    </div>
+
+    <!-- Форма -->
+    <div id="formArea">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name1">Ваше имя (необязательно)</label>
+                <input type="text" id="name1" placeholder="Например, Ирина" value="">
+            </div>
+            <div class="form-group">
+                <label for="name2">Имя партнёра (необязательно)</label>
+                <input type="text" id="name2" placeholder="Например, Алексей" value="">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="birth1">Ваша дата рождения *</label>
+                <input type="date" id="birth1" required>
+            </div>
+            <div class="form-group">
+                <label for="birth2">Дата рождения партнёра *</label>
+                <input type="date" id="birth2" required>
+            </div>
+        </div>
+        <div id="errorMsg" class="error-message">Пожалуйста, заполните обе даты рождения.</div>
+        <div style="text-align: center; margin-top: 16px;">
+            <button class="btn btn-primary" id="calcBtn">Узнать созвучность</button>
+        </div>
+    </div>
+
+    <!-- Результат -->
+    <div class="result-area" id="resultArea">
+        <div class="result-card" id="resultContent">
+            <!-- Заполняется динамически -->
+        </div>
+
+        <!-- НОВЫЙ БЛОК: Призыв + заказ разбора -->
+        <div class="offer-block" id="offerBlock">
+            <div class="offer-title">Хотите больше, чем просто числа?</div>
+            <div class="offer-text">
+                <strong>Этот калькулятор даёт лишь намёк.</strong><br>
+                В полном разборе я расскажу:<br>
+                • какие сценарии вы проживаете в паре,<br>
+                • где скрыты ваши точки роста,<br>
+                • какой шаг поможет вам стать ближе уже завтра.<br>
+                <span style="display:inline-block; margin-top:8px; font-size:1.1rem; color:#b8956e;">✨ Полный разбор вашей пары — 1500 ₽</span>
+            </div>
+            <div class="btn-group-offer">
+                <a href="https://t.me/irina_andrun" target="_blank" class="btn-offer">🔥 Заказать разбор пары</a>
+                <a href="https://t.me/specysloviya/11" target="_blank" class="btn-sample">📖 Посмотреть образец</a>
+            </div>
+        </div>
+
+        <div class="action-area">
+            <div class="screenshot-hint">
+                📸 <span>Сделай скриншот</span> этого разбора и сохрани — он будет напоминать вам о вашем ресурсе.
+            </div>
+            <div class="btn-group">
+                <a href="https://t.me/irina_andrun" target="_blank" class="btn btn-primary">Написать Ирине</a>
+                <a href="https://t.me/nastavnikirina" target="_blank" class="btn btn-secondary">Telegram-канал</a>
+            </div>
+            <button class="btn btn-restart" id="restartBtn">⟲ Проверить другую пару</button>
+            <div style="margin-top:14px; font-size:0.75rem; color:#b0a090;">
+                Созвучность • @irina_andrun
+            </div>
+        </div>
+    </div>
+
+    <!-- Социальные сети -->
+    <div class="social-block">
+        <h3>🌿 Мои социальные сети</h3>
+        <p style="color:#7a7a7a; font-size:0.9rem; margin-bottom:12px;">Присоединяйтесь, чтобы быть в ресурсе каждый день</p>
+        <div class="social-links">
+            <a href="https://vk.com/irina.andrun" target="_blank">
+                <span class="social-icon">📘</span> ВКонтакте
+            </a>
+            <a href="https://t.me/nastavnikirina" target="_blank">
+                <span class="social-icon">📱</span> Телеграм-канал
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- Расшифровки чисел судьбы (для каждого партнёра) -----
+        const fateDescriptions = {
+            1: 'Лидер и первооткрыватель. Ты — человек с сильной волей, привыкла полагаться на себя. Твоя энергия — это энергия начала, новых проектов, смелых решений. В отношениях ты часто берёшь инициативу, но иногда забываешь спрашивать партнёра, а хочет ли он идти за тобой. Твоя задача — научиться делегировать и доверять, не теряя своей силы.',
+            2: 'Дипломат и эмпат. Ты — тонкая, чувствительная натура. Ты умеешь сглаживать углы, чувствуешь настроение другого, часто ставишь интересы партнёра выше своих. Это делает тебя незаменимой в паре, но есть риск раствориться. Твоя задача — помнить, что твои желания тоже имеют значение, и озвучивать их.',
+            3: 'Вдохновитель и оптимист. Ты — источник радости, юмора, творчества. С тобой легко и весело, ты заряжаешь окружающих. В отношениях тебе важно разнообразие, новизна, общие увлечения. Однако тебе может не хватать глубины и терпения в бытовых вопросах. Твоя задача — учиться быть стабильной и не убегать от сложных разговоров.',
+            4: 'Хранитель и строитель. Ты — надёжный тыл, практичная, ответственная, любишь порядок и планирование. Ты создаёшь фундамент для отношений, берёшь на себя быт и организацию. Иногда ты можешь казаться слишком серьёзной или жёсткой, но за этим стоит забота. Твоя задача — позволять себе спонтанность и не бояться отпускать контроль.',
+            5: 'Искатель и авантюрист. Ты — свободолюбивая, любопытная, любишь путешествия и перемены. В отношениях тебе важно пространство и дыхание. Ты не выносишь рутины и ограничений. Твоя задача — научиться создавать стабильность внутри себя, чтобы не разрушать союз в погоне за новизной.',
+            6: 'Заботливая и ответственная. Ты — прирождённая хранительница очага, умеешь создавать уют, дарить тепло и внимание. В отношениях ты часто берёшь на себя роль «мамы» или «папы», что может перегружать. Твоя задача — позволить партнёру заботиться о тебе, не стесняясь просить поддержки.',
+            7: 'Мудрец и аналитик. Ты — глубокий человек, любишь уединение, размышления, философию. В отношениях тебе нужен интеллектуальный и духовный контакт. Ты можешь казаться отстранённой, но внутри тебя бурлит мир. Твоя задача — не закрываться от партнёра, говорить о своих переживаниях и позволять себе быть уязвимой.',
+            8: 'Властная и целеустремлённая. Ты — рождена для успеха, умеешь зарабатывать, управлять, достигать целей. В отношениях ты часто доминируешь, берёшь на себя финансовую и организаторскую роль. Твоя задача — научиться балансировать между «делом» и «душой», проявлять мягкость и не превращать партнёра в подчинённого.',
+            9: 'Романтик и гуманист. Ты — идеалист, веришь в большую любовь, в миссию, в служение. Ты щедра на эмоции, прощаешь многое, но можешь разочаровываться в реальности. В отношениях тебе важно видеть смысл и развитие. Твоя задача — принять партнёра таким, какой он есть, без попыток переделать его под свой идеал.'
+        };
+
+        // ----- Расшифровки числа совместимости (1–9) -----
+        const compatibilityDescriptions = {
+            1: {
+                title: 'Союз лидеров',
+                text: 'Вы оба — сильные, самостоятельные личности. Это даёт вам уважение и взаимный интерес, но также и конкуренцию. Вы можете вдохновлять друг друга на подвиги, но споры могут перерастать в войны. Ваш ресурс — научиться договариваться и делить власть.',
+                question: 'Что каждый из вас готов отдать другому без борьбы?',
+                symbol: 'Два огня, горящие рядом'
+            },
+            2: {
+                title: 'Эмоциональная связь',
+                text: 'Вы очень хорошо чувствуете друг друга, ваша связь глубокая, почти телепатическая. Вы — опора друг для друга. Однако такая близость может привести к слиянию, когда вы перестаёте быть отдельными людьми. Ваш ресурс — сохранять свои границы и наполнять себя извне, чтобы не выгорать.',
+                question: 'Что я могу делать для себя, чтобы оставаться целостной, даже когда мы рядом?',
+                symbol: 'Зеркало, отражающее душу'
+            },
+            3: {
+                title: 'Творческий союз',
+                text: 'Ваша пара — это фейерверк идей, эмоций, путешествий. Вы легко и весело проводите время, у вас много общих интересов. Но есть риск поверхностности — вы избегаете бытовых и финансовых вопросов. Ваш ресурс — научиться быть не только «праздником», но и командой в обычные дни.',
+                question: 'Как мы можем превратить рутину в общее дело?',
+                symbol: 'Фейерверк и тишина'
+            },
+            4: {
+                title: 'Основательный союз',
+                text: 'Вы — классическая надёжная пара. Вы строите дом, планируете бюджет, растите детей. В этом ваша сила. Но иногда вам не хватает романтики и спонтанности. Ваш ресурс — добавлять в жизнь элементы «безумства», удивлять друг друга.',
+                question: 'Что мы можем сделать сегодня, чтобы выйти за рамки привычного расписания?',
+                symbol: 'Крепость и сад'
+            },
+            5: {
+                title: 'Союз перемен',
+                text: 'Ваши отношения — это всегда движение, смена декораций, эмоциональные качели. Вы не даёте друг другу заскучать, но такая динамика может утомлять. Ваш ресурс — создавать «якоря» стабильности: общие ритуалы, традиции, которые будут держать вас, даже когда ветер меняется.',
+                question: 'Что в наших отношениях является неизменным и надёжным?',
+                symbol: 'Ветер и парус'
+            },
+            6: {
+                title: 'Гармоничный союз',
+                text: 'Вы — идеальная пара в классическом понимании: забота, тепло, ответственность, семья. Это прекрасно, но есть риск, что вы станете слишком «правильными» и потеряете искру. Ваш ресурс — сохранять лёгкость и игривость, иногда быть «хулиганами».',
+                question: 'Что мы можем сделать, чтобы наша любовь была не только долгом, но и приключением?',
+                symbol: 'Тёплый очаг и искры'
+            },
+            7: {
+                title: 'Духовный союз',
+                text: 'Вы встретились не случайно — ваша связь имеет глубокий смысл. Вы вместе проходите уроки, развиваетесь, поддерживаете друг друга в самоисследовании. Но иногда вы уходите в свои миры, и между вами вырастает стена. Ваш ресурс — говорить о том, что происходит внутри, не бояться быть непонятыми.',
+                question: 'Как мы можем оставаться близкими, даже когда каждому нужно своё пространство?',
+                symbol: 'Две звезды в одной галактике'
+            },
+            8: {
+                title: 'Деловой и материальный союз',
+                text: 'Ваша пара — это про достижения, про деньги, про статус. Вы отлично дополняете друг друга в амбициях. Но есть риск, что вы забудете о душевной близости. Ваш ресурс — выделять время для «неделовых» свиданий, где нет планов и целей.',
+                question: 'Что мы можем подарить друг другу, что нельзя купить за деньги?',
+                symbol: 'Гора и золото'
+            },
+            9: {
+                title: 'Кармический союз',
+                text: 'Ваши отношения — это мощный трансформационный опыт. Вы пришли друг к другу, чтобы исцелить старые раны, проработать родовые сценарии. Это не всегда легко, но очень ценно. Ваш ресурс — принимать этот путь с благодарностью и не пытаться «убежать» от трудностей.',
+                question: 'Какой главный урок мы проходим сейчас друг через друга?',
+                symbol: 'Древнее дерево и река'
+            }
+        };
+
+        // DOM-элементы
+        const name1 = document.getElementById('name1');
+        const name2 = document.getElementById('name2');
+        const birth1 = document.getElementById('birth1');
+        const birth2 = document.getElementById('birth2');
+        const calcBtn = document.getElementById('calcBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const resultArea = document.getElementById('resultArea');
+        const resultContent = document.getElementById('resultContent');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // Вспомогательная функция: вычисление числа судьбы из даты (дд.мм.гггг)
+        function getFateNumber(dateStr) {
+            if (!dateStr) return null;
+            const parts = dateStr.split('-'); // YYYY-MM-DD
+            if (parts.length !== 3) return null;
+            const year = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10);
+            const day = parseInt(parts[2], 10);
+            if (isNaN(year) || isNaN(month) || isNaN(day)) return null;
+            // Суммируем все цифры даты
+            const digits = String(year) + String(month) + String(day);
+            let sum = 0;
+            for (let ch of digits) {
+                sum += parseInt(ch, 10);
+            }
+            // Сводим к однозначному числу 1-9 (если 10 или 11? в классике оставляем как мастер-числа, но для простоты сводим)
+            while (sum > 9 && sum !== 11 && sum !== 22) {
+                let s = 0;
+                for (let ch of String(sum)) s += parseInt(ch, 10);
+                sum = s;
+            }
+            // Если 11 или 22 – оставляем, но для совместимости мы сводим к 1-9
+            if (sum === 11 || sum === 22) {
+                // сводим к 2 или 4 соответственно
+                sum = (sum === 11) ? 2 : 4;
+            }
+            return sum;
+        }
+
+        // Получить имя или "Вы" / "Партнёр"
+        function getName(input, defaultName) {
+            let val = input.value.trim();
+            if (val === '') return defaultName;
+            return val;
+        }
+
+        // Обработчик кнопки "Узнать созвучность"
+        calcBtn.addEventListener('click', function() {
+            const d1 = birth1.value;
+            const d2 = birth2.value;
+            if (!d1 || !d2) {
+                errorMsg.classList.add('visible');
+                return;
+            }
+            errorMsg.classList.remove('visible');
+
+            const fate1 = getFateNumber(d1);
+            const fate2 = getFateNumber(d2);
+            if (fate1 === null || fate2 === null) {
+                errorMsg.textContent = 'Пожалуйста, введите корректные даты.';
+                errorMsg.classList.add('visible');
+                return;
+            }
+
+            // Число совместимости
+            let compatSum = fate1 + fate2;
+            // сводим к 1-9
+            while (compatSum > 9) {
+                let s = 0;
+                for (let ch of String(compatSum)) s += parseInt(ch, 10);
+                compatSum = s;
+            }
+            const compat = compatSum;
+
+            // Подготовка имён
+            const nameA = getName(name1, 'Вы');
+            const nameB = getName(name2, 'Партнёр');
+
+            // Формируем результат
+            const fateText1 = fateDescriptions[fate1] || '—';
+            const fateText2 = fateDescriptions[fate2] || '—';
+            const compatData = compatibilityDescriptions[compat] || {
+                title: 'Уникальный союз',
+                text: 'Ваша комбинация создаёт особую энергию, которая требует внимания и бережного отношения. Каждая пара уникальна, и ваша — не исключение.',
+                question: 'Что вы можете сделать уже сегодня, чтобы укрепить вашу связь?',
+                symbol: 'Созвучие'
+            };
+
+            // Сборка HTML
+            let html = `
+                <div class="pair-name">${nameA} & ${nameB}</div>
+                <div class="pair-sub">Ваш нумерологический код пары</div>
+
+                <div class="result-item">
+                    <div class="label">Число судьбы ${nameA}</div>
+                    <div class="content"><strong>${fate1}</strong> — ${fateText1}</div>
+                </div>
+
+                <div class="result-item">
+                    <div class="label">Число судьбы ${nameB}</div>
+                    <div class="content"><strong>${fate2}</strong> — ${fateText2}</div>
+                </div>
+
+                <div class="result-item">
+                    <div class="label">Ваша созвучность — число ${compat}</div>
+                    <div class="content" style="font-size:1.1rem; font-weight:600; color:#b8956e;">${compatData.title}</div>
+                    <div class="content">${compatData.text}</div>
+                    <div class="content" style="margin-top:8px; font-style:italic; color:#6a5a4a;">💭 ${compatData.question}</div>
+                    <div class="symbol-box">✦ ${compatData.symbol} ✦</div>
+                </div>
+            `;
+
+            resultContent.innerHTML = html;
+            resultArea.classList.add('visible');
+            // Прокрутка к результату
+            resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Отключаем кнопку (необязательно)
+            calcBtn.disabled = true;
+        });
+
+        // Кнопка "Проверить другую пару"
+        restartBtn.addEventListener('click', function() {
+            resultArea.classList.remove('visible');
+            resultContent.innerHTML = '';
+            calcBtn.disabled = false;
+            // Очистка полей (по желанию)
+            birth1.value = '';
+            birth2.value = '';
+            name1.value = '';
+            name2.value = '';
+            errorMsg.classList.remove('visible');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Убираем ошибку при изменении полей
+        [birth1, birth2].forEach(el => {
+            el.addEventListener('input', function() {
+                if (birth1.value && birth2.value) {
+                    errorMsg.classList.remove('visible');
+                }
+            });
+        });
+
+        // Добавляем поддержку Enter в полях
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calcBtn.click();
+                }
+            });
+        });
+    })();
+</script>
+</body>
+</html>
